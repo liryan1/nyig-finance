@@ -1,0 +1,27 @@
+[
+  {
+    "id": "1",
+    "name": "Food",
+    "updatedAt": "2011-10-05T14:48:00.000Z"
+  },
+  {
+    "id": "2",
+    "name": "Transportation",
+    "updatedAt": "2016-10-05T14:48:00.000Z"
+  },
+  {
+    "id": "3",
+    "name": "Housing",
+    "updatedAt": "2019-10-05T14:48:00.000Z"
+  },
+  {
+    "id": "4",
+    "name": "Entertainment",
+    "updatedAt": "2022-10-05T14:48:00.000Z"
+  },
+  {
+    "id": "5",
+    "name": "Health",
+    "updatedAt": "2025-10-05T14:48:00.000Z"
+  }
+]

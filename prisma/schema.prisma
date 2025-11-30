@@ -1,0 +1,107 @@
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  role          UserRole      @default(USER)
+  email         String        @unique
+  password      String?
+  emailVerified DateTime?
+  image         String?
+  authAccounts  AuthAccount[]
+  sessions      Session[]
+
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  accounts   Account[]
+  categories Category[]
+}
+
+model AuthAccount {
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.String
+  access_token      String? @db.String
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.String
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum AccountType {
+  CHECKING
+  CREDIT_CARD
+  INVESTMENT
+}
+
+model Account {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  type         AccountType   @default(CHECKING)
+  startBalance Int           @default(0)
+  totalIncome  Int           @default(0)
+  totalExpense Int           @default(0)
+  userId       String        @db.ObjectId
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  updatedAt    DateTime      @updatedAt()
+}
+
+model Category {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  userId       String        @db.ObjectId
+  updatedAt    DateTime      @updatedAt()
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([name, userId])
+}
+
+model Transaction {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  amount     Int
+  payee      String
+  notes      String?
+  date       DateTime @default(now())
+  updatedAt  DateTime @updatedAt()
+  accountId  String   @db.ObjectId
+  categoryId String?  @db.ObjectId
+
+  account  Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+}

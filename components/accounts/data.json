@@ -1,0 +1,30 @@
+[
+  {
+    "id": "1",
+    "name": "Checking Account",
+    "balance": 5000.75,
+    "totalIncome": 2000.00,
+    "totalExpense": 1500.25
+  },
+  {
+    "id": "2",
+    "name": "Savings Account",
+    "balance": 10000.00,
+    "totalIncome": 500.00,
+    "totalExpense": 100.00
+  },
+  {
+    "id": "3",
+    "name": "Credit Card",
+    "balance": -2500.00,
+    "totalIncome": 0.00,
+    "totalExpense": 3000.00
+  },
+  {
+    "id": "4",
+    "name": "Investment Account",
+    "balance": 25000.00,
+    "totalIncome": 1000.00,
+    "totalExpense": 200.00
+  }
+]
