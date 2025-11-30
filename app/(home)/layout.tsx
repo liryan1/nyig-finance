@@ -1,5 +1,5 @@
-import { AppSidebar } from "@/components/layout/nav/AppSidebar";
-import { NavHeader } from "@/components/layout/nav/NavHeader";
+import { AppSidebar } from "@/components/nav/AppSidebar";
+import { NavHeader } from "@/components/nav/NavHeader";
 import { SidebarProvider } from "@/components/ui/sidebar";
 
 export default async function RootLayout({

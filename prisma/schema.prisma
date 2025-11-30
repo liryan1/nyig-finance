@@ -79,6 +79,8 @@ model Account {
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
   updatedAt    DateTime      @updatedAt()
+
+  @@unique([name, userId])
 }
 
 model Category {

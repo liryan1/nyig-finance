@@ -1,4 +1,4 @@
-import SessionProvider from "@/components/SessionProvider";
+import SessionProvider from "@/providers/SessionProvider";
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { Poppins } from "next/font/google";
@@ -7,6 +7,7 @@ import { Toaster } from "sonner";
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 // @ts-ignore - allow importing global CSS without explicit type declarations
 import "./globals.css";
+import ReduxProvider from "@/providers/ReduxProvider";
 
 const font = Poppins({ subsets: ["latin"], weight: ["200", "400", "500", "600", "800"], preload: false });
 
@@ -32,12 +33,14 @@ export default async function RootLayout({
       <body
         className={`${font.className} antialiased`}
       >
-        <NuqsAdapter>
-          <SessionProvider session={session}>
-            {children}
-          </SessionProvider>
-          <Toaster closeButton richColors duration={3000} />
-        </NuqsAdapter>
+        <ReduxProvider>
+          <NuqsAdapter>
+            <SessionProvider session={session}>
+              {children}
+            </SessionProvider>
+            <Toaster closeButton richColors duration={3000} />
+          </NuqsAdapter>
+        </ReduxProvider>
       </body>
     </html>
   );

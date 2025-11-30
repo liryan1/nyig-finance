@@ -1,6 +1,3 @@
-"use client"
-
-import { DataTablePagination } from "@/components/datatable/DataTablePagination";
 import {
   Table,
   TableBody,
@@ -9,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton"; // Import Skeleton
 import useLocalStorage from "@/hooks/use-local-storage";
 import { useMounted } from "@/hooks/use-mounted";
 import { cn } from "@/lib/utils";
@@ -19,6 +17,7 @@ import {
   Table as ReactTable,
   Row,
   SortingState,
+  TableMeta,
   VisibilityState,
   flexRender,
   getCoreRowModel,
@@ -29,12 +28,12 @@ import {
 } from "@tanstack/react-table";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Spinner } from "../labels/Spinner";
 import {
   DataTableToolbar,
   DataTableToolbarFacetedFilter,
   DataTableToolbarSearchFilter,
 } from "./DataTableToolbar";
+import { DataTablePagination } from "./DataTablePagination";
 
 export const pageSizes = [10, 20, 30, 40, 50, 100, 999] as const;
 type PageSize = (typeof pageSizes)[number];
@@ -54,13 +53,18 @@ interface DataTableProps<TData, TValue> {
    */
   paginationStorageKey?: string;
   /**
+   * Optional metadata passed to the table during creation
+   * can be accessed using table.options.meta
+   */
+  meta?: TableMeta<TData>;
+  /**
    * Columns in the data table
    */
   columns: ColumnDef<TData, TValue>[];
   /**
    * data rows
    */
-  data: TData[];
+  data?: TData[];
   /**
    * Array of faceted filters, each filtering one column
    */
@@ -103,8 +107,9 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   filterStorageKey,
   paginationStorageKey,
+  meta,
   columns,
-  data,
+  data = [],
   facetedFilters,
   searchFilter,
   iPageSize,
@@ -135,6 +140,7 @@ export function DataTable<TData, TValue>({
   const table = useReactTable({
     data,
     columns,
+    meta,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
@@ -160,11 +166,17 @@ export function DataTable<TData, TValue>({
   let body = undefined;
   if (loading) {
     body = (
-      <TableRow>
-        <TableCell colSpan={columns.length} className="h-24 relative">
-          <Spinner className="w-9 h-9" />
-        </TableCell>
-      </TableRow>
+      <>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <TableRow key={i}>
+            {Array.from({ length: columns.length }).map((_, j) => (
+              <TableCell key={j}>
+                <Skeleton className="h-6 w-full" />
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </>
     );
   } else if (table.getRowModel().rows?.length) {
     body = (
@@ -238,7 +250,7 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      {!hidePagination && (
+      {!hidePagination && !loading && (
         <DataTablePagination table={table} enableRowSelection={!!enableRowSelection} />
       )}
     </div>

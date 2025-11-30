@@ -1,9 +1,11 @@
-import { SignUpForm } from '@/components/forms/SignUpForm'
-import React from 'react'
+import { SignUpForm } from '@/components/auth/SignUpForm'
+import { headers } from "next/headers";
 
-function RegisterPage() {
+async function RegisterPage() {
+  const headersList = await headers();
+  const referer = headersList.get("referer");
   return (
-    <SignUpForm />
+    <SignUpForm referer={referer} />
   )
 }
 

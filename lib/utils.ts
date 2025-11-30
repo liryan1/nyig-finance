@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx"
 import { Session } from "next-auth";
 import { twMerge } from "tailwind-merge"
-import { eachDayOfInterval, format, isSameDay, subDays, isToday, differenceInDays, parse } from "date-fns";
+import { eachDayOfInterval, format, isSameDay, subDays, isToday, differenceInDays, parse, parseISO } from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -104,9 +104,11 @@ export function fillMissingDays(
 export function getRelativeDate(dateInput: Date | string): string {
   let date: Date | null = null;
   if (typeof dateInput === "string") {
-    // outsmart the retarded date fns parser
-    const input = dateInput.includes("T") ? dateInput.slice(0, dateInput.indexOf("T")) : dateInput
-    date = parse(input, "yyyy-MM-dd", new Date());
+    if (dateInput.includes("T")) {
+      date = parseISO(dateInput);
+    } else {
+      date = parse(dateInput, "yyyy-MM-dd", new Date());
+    }
   } else {
     date = dateInput;
   }
@@ -127,9 +129,41 @@ export function getRelativeDate(dateInput: Date | string): string {
 
   const daysDifference = differenceInDays(today, date);
 
+
+
   if (daysDifference > 1 && daysDifference <= 7) {
+
     return `${daysDifference} days ago`;
+
   }
 
+
+
   return format(date, "yyyy/MM/dd");
+
 }
+
+
+
+export function parseSeparatedText(text: string, requiredFields: string[]): Record<string, string>[] {
+  const headers = ["date", "payee", "amount", "category"]
+  const missingHeaders = requiredFields.filter(h => !headers.includes(h));
+  if (missingHeaders.length > 0) {
+    throw new Error(`Missing required columns: ${missingHeaders.join(", ")}`);
+  }
+
+  const lines = text.trim().split("\n");
+  if (lines.length === 0) return [];
+
+  const delimiter = [",", "\t", " "].find(d => lines[0].includes(d)) || ",";
+  const data = lines.map(line => {
+    const values = line.split(delimiter);
+    return headers.reduce((obj, header, index) => {
+      obj[header] = values[index]?.trim();
+      return obj;
+    }, {} as Record<string, string>);
+  });
+
+  return data;
+}
+
